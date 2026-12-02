@@ -8,7 +8,7 @@ Agente conversacional para administrar produtos em uma tabela Supabase. O exerc�
 - Projeto e tabela configurados no Supabase pessoal.
 - Testes controlados concluídos; todos os registros fictícios foram removidos e a tabela terminou vazia.
 - Repositório do GitHub **público**.
-- Chat público habilitado, sem autenticação. Abriu sem login no navegador e respondeu à consulta de leitura; o teste em celular ainda precisa ser feito pelo aluno.
+- Chat público habilitado, sem autenticação. Abriu sem login no navegador, respondeu à consulta de leitura e o aluno confirmou que também abriu no celular.
 - Export JSON sanitizado incluído em [`workflow.json`](workflow.json). As referências de credenciais e metadados da instância foram removidos; ao importar, selecione credenciais próprias e publique explicitamente.
 
 ## Links
@@ -74,7 +74,7 @@ O chat público usa o modo Hosted Chat e autenticação `None`. Qualquer pessoa 
 
 O arquivo `workflow.json` preserva os nós, parâmetros e conexões do workflow publicado, mas remove referências de credenciais, metadados da instância e IDs de workflow/versão; também fica com `active: false`. Ao importar no n8n, associe suas próprias credenciais antes de publicar.
 
-Teste a URL acima no celular antes de entregar. O teste já realizado foi no navegador do computador; não foi possível validar em um aparelho celular.
+O aluno confirmou que a URL pública abriu no celular. A consulta de leitura também foi validada no navegador do computador.
 
 ## Plano de entrega
 
@@ -85,5 +85,5 @@ Teste a URL acima no celular antes de entregar. O teste já realizado foi no nav
 - [x] Publicar o chat público do workflow e verificar leitura sem login no navegador.
 - [x] Criar o repositório público do GitHub.
 - [x] Incluir export JSON sanitizado do workflow.
-- [ ] Testar a URL pública em um celular.
+- [x] Abrir a URL pública em um celular.
 
