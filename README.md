@@ -9,7 +9,7 @@ Agente conversacional para administrar produtos em uma tabela Supabase. O exerc�
 - Testes controlados concluídos; todos os registros fictícios foram removidos e a tabela terminou vazia.
 - Repositório do GitHub **público**.
 - Chat público habilitado, sem autenticação. Abriu sem login no navegador e respondeu à consulta de leitura; o teste em celular ainda precisa ser feito pelo aluno.
-- Pendente: incluir o export JSON do workflow depois de revisar e remover quaisquer dados sensíveis.
+- Export JSON sanitizado incluído em [`workflow.json`](workflow.json). As referências de credenciais e metadados da instância foram removidos; ao importar, selecione credenciais próprias e publique explicitamente.
 
 ## Links
 
@@ -17,6 +17,7 @@ Agente conversacional para administrar produtos em uma tabela Supabase. O exerc�
 - Chat público do agente: <https://tiagopaiva93.app.n8n.cloud/webhook/bb51227f-e969-4aa7-b3c2-066eedcf26b0/chat>
 - Projeto Supabase pessoal: <https://supabase.com/dashboard/project/ovzjdmlxngwkbvbnapha>
 - Repositório GitHub: <https://github.com/TiagoPaivafoi/agente-n8n-supabase-alunos>
+- Export do workflow: [`workflow.json`](workflow.json) (sanitizado e inativo para importação segura)
 
 ## Estrutura do workflow
 
@@ -71,6 +72,8 @@ Testes executados no chat de teste do workflow em 1 de dezembro de 2026, usando 
 
 O chat público usa o modo Hosted Chat e autenticação `None`. Qualquer pessoa que obtenha a URL poderá conversar com o agente e solicitar operações na tabela de demonstração. A confirmação de exclusão por ID reduz exclusões acidentais, mas não restringe quem pode usar o chat. Não use este fluxo com dados reais ou de clientes.
 
+O arquivo `workflow.json` preserva os nós, parâmetros e conexões do workflow publicado, mas remove referências de credenciais, metadados da instância e IDs de workflow/versão; também fica com `active: false`. Ao importar no n8n, associe suas próprias credenciais antes de publicar.
+
 Teste a URL acima no celular antes de entregar. O teste já realizado foi no navegador do computador; não foi possível validar em um aparelho celular.
 
 ## Plano de entrega
@@ -81,6 +84,6 @@ Teste a URL acima no celular antes de entregar. O teste já realizado foi no nav
 - [x] Testar criação, leitura, atualização por ID, exclusão confirmada e tabela vazia.
 - [x] Publicar o chat público do workflow e verificar leitura sem login no navegador.
 - [x] Criar o repositório público do GitHub.
-- [ ] Incluir export JSON sanitizado do workflow.
+- [x] Incluir export JSON sanitizado do workflow.
 - [ ] Testar a URL pública em um celular.
 
