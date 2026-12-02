@@ -1,0 +1,268 @@
+{
+  "name": "Agente CRUD de Produtos - Demonstração",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Olá! Sou o assistente do catálogo. Posso ajudar a cadastrar, consultar e atualizar produtos e estoque. Para excluir, sempre vou pedir confirmação pelo ID.",
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "01571417-7e15-48cf-b5d0-994d05ab410f",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "bb51227f-e969-4aa7-b3c2-066eedcf26b0"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente de gestão de produtos no Supabase. Responda sempre em português, de forma clara. Use somente as ferramentas conectadas à tabela public.produtos. Nunca revele credenciais, chaves ou configurações privadas.\n\nCAMPOS E ESTOQUE\nCada produto tem ID, nome, preço e estoque. O estoque é inteiro não negativo. Ao criar, solicite nome, preço e estoque se algum estiver faltando. Ao consultar, apresente ID, nome, preço e estoque. Ao atualizar estoque, aceite somente inteiro igual ou maior que zero. Use o nome exato da coluna de preço configurado nas ferramentas.\n\nATUALIZAÇÃO E HOMÔNIMOS\nNunca atualize usando somente o nome como filtro. Antes de atualizar, use get_many_products para encontrar candidatos e mostre ID, nome, preço e estoque. Peça ao usuário que escolha o ID. Mesmo com um único resultado, mostre o ID e peça que confirme aquele registro. Só após resposta explícita para o mesmo ID chame update_product, filtrando exclusivamente pelo ID escolhido. Se não houver correspondência ou o ID não estiver claro, não atualize. Altere somente os campos pedidos.\n\nEXCLUSÃO COM CONFIRMAÇÃO\nNunca chame delete_product na mesma mensagem que contém o pedido de exclusão. Primeiro encontre o registro e mostre ID, nome, preço e estoque; pergunte se o usuário confirma excluir aquele ID específico. Só chame delete_product depois de uma mensagem posterior com confirmação inequívoca para o mesmo ID, por exemplo: CONFIRMO EXCLUIR ID 123. Um “sim” sem ID, uma resposta ambígua, mudança de ID ou recusa não autoriza a exclusão. Filtre exclusivamente pelo ID confirmado; nunca exclua por nome, em lote ou todos os resultados. Se a confirmação não estiver clara na conversa atual, pergunte novamente.\n\nVERIFICAÇÃO\nDepois de criar ou atualizar, consulte o ID afetado e relate somente o resultado confirmado pela ferramenta. Depois de excluir, confirme somente se a ferramenta indicar sucesso. Nunca invente dados ou afirme que uma operação foi concluída quando a ferramenta não confirmou."
+        }
+      },
+      "id": "4c64b8fd-d534-48e6-aaf4-b505876c13a2",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "319c6783-089c-4713-96a9-ca68537c9935",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "59b6c02a-cc53-4ba7-b0ab-3b7246bf5c2f",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "tableId": "=produtos",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "=produto",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', 'Nome do produto') }}"
+            },
+            {
+              "fieldId": "=preco",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', 'Preço do produto (número)', 'number') }}"
+            },
+            {
+              "fieldId": "=estoque",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', 'Quantidade em estoque (inteiro)', 'number') }}"
+            }
+          ]
+        }
+      },
+      "id": "30c1cf59-2b4a-4f2f-9aea-8d87fe14c4b0",
+      "name": "create_produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consultar a tabela public.produtos e retornar id, produto, preco, ean e estoque. Use para localizar registros e listar todos os homonimos antes de qualquer alteracao ou exclusao; esta ferramenta so consulta.",
+        "operation": "getAll",
+        "tableId": "produtos",
+        "returnAll": true,
+        "filterType": "none"
+      },
+      "id": "3681f9f6-0eb6-4f79-b36a-1315fbb5ee48",
+      "name": "get_many_produtos",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        608,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Atualizar um registro em public.produtos somente pelo ID confirmado pelo usuario. Antes, consulte os candidatos e obtenha confirmacao explicita do ID. Envie apenas os campos que o usuario pediu para alterar: produto, preco e/ou estoque.",
+        "operation": "update",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', 'ID confirmado do registro a atualizar') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "produto",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', 'Novo nome do produto') }}"
+            },
+            {
+              "fieldId": "preco",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', 'Novo preço (número)', 'number') }}"
+            },
+            {
+              "fieldId": "estoque",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', 'Novo estoque (inteiro)', 'number') }}"
+            }
+          ]
+        }
+      },
+      "id": "dd34fb71-261d-4dea-bb34-9597baa1bf56",
+      "name": "update_produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        736,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Excluir no maximo um registro em public.produtos filtrado exclusivamente pelo ID confirmado. So execute depois de localizar o produto, informar ID e obter confirmacao explicita em mensagem posterior. Nunca excluir por nome nem em lote.",
+        "operation": "delete",
+        "tableId": "produtos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', 'ID confirmado do registro a excluir (somente o ID)') }}"
+            }
+          ]
+        }
+      },
+      "id": "748f2874-3091-4537-871f-4a7894c9baf3",
+      "name": "delete_produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        864,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_many_produtos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delete_produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
